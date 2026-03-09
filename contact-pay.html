@@ -1,0 +1,1425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0"
+    />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#00d54b" />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Cash App" />
+    <link rel="apple-touch-icon" href="icons/pfpwhite.png" />
+    <title>Cash App Payment</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    <style>
+      @font-face {
+        font-family: "CashMarket";
+        font-style: normal;
+        src: url(font/CashSans.ttf);
+        font-display: swap;
+      }
+
+      :root {
+        --accent-green: #00d54b;
+        --accent-green-dark: #00bd43;
+        --text-primary: #0f1115;
+        --text-secondary: #72767f;
+        --border-color-light: rgba(15, 17, 21, 0.1);
+        --app-bg-secondary: #f6f7f8;
+        --surface: #ffffff;
+        --surface-soft: #fafafa;
+        --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.06);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "CashMarket", -apple-system, BlinkMacSystemFont, sans-serif;
+        background:
+          radial-gradient(circle at top, rgba(0, 213, 75, 0.08), transparent 32%),
+          #ffffff;
+        color: var(--text-primary);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .container {
+        max-width: 430px;
+        margin: 0 auto;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        animation: slideUpPage 0.45s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+      }
+
+      .fixed-top-content {
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.95));
+        position: relative;
+        z-index: 10;
+        padding: 0 18px;
+        flex-shrink: 0;
+        backdrop-filter: blur(16px);
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 0 10px;
+        position: relative;
+      }
+
+      .header::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--border-color-light), transparent);
+      }
+
+      .close-link {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .close-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #f3f4f6;
+        border: 1px solid rgba(15, 17, 21, 0.06);
+        color: var(--text-primary);
+        font-size: 28px;
+        line-height: 1;
+        cursor: pointer;
+        transition: transform 0.18s ease, background-color 0.18s ease;
+      }
+
+      .close-btn:active {
+        transform: scale(0.94);
+        background: #ebedf0;
+      }
+
+      .amount {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .pay-btn {
+        min-width: 82px;
+        height: 40px;
+        background-color: #eceef2;
+        color: #a2a7af;
+        border: none;
+        padding: 0 18px;
+        border-radius: 999px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: not-allowed;
+        transition: transform 0.18s ease, background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+      }
+
+      .pay-btn.active {
+        background: linear-gradient(180deg, var(--accent-green), var(--accent-green-dark));
+        color: #ffffff;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(0, 213, 75, 0.28);
+      }
+
+      .pay-btn.active:active {
+        transform: scale(0.97);
+      }
+
+      .form-section {
+        padding-top: 8px;
+      }
+
+      .input-group {
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color-light);
+        padding: 18px 0;
+        min-height: 66px;
+        transition: border-color 0.2s ease;
+      }
+
+      .input-group:focus-within {
+        border-color: rgba(0, 213, 75, 0.45);
+      }
+
+      .input-label {
+        color: var(--text-primary);
+        font-size: 15px;
+        font-weight: 700;
+        min-width: 38px;
+      }
+
+      .input-field {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: 16px;
+        padding: 7px 0;
+        outline: none;
+      }
+
+      .input-field::placeholder {
+        color: #b9bec6;
+      }
+
+      .note-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #f5f6f8;
+      }
+
+      .note-icon img {
+        width: 22px;
+        height: 22px;
+        opacity: 0.8;
+      }
+
+      .payment-method {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        cursor: pointer;
+      }
+
+      .payment-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .cash-app-icon {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .cash-app-icon img {
+        width: 26px;
+        height: 26px;
+        object-fit: contain;
+      }
+
+      .balance-info {
+        color: var(--text-primary);
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .chevron {
+        color: #bcc2ca;
+        font-size: 15px;
+        padding-right: 4px;
+      }
+
+      .suggested-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        margin-top: 14px;
+        margin-bottom: 14px;
+      }
+
+      .scrollable-content {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 4px 16px 20px;
+        scroll-behavior: smooth;
+      }
+
+      .scrollable-content::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+
+      .contact-item {
+        display: flex;
+        align-items: center;
+        padding: 13px 4px;
+        border-radius: 18px;
+        cursor: pointer;
+        transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .contact-item:hover {
+        background: rgba(0, 0, 0, 0.02);
+      }
+
+      .contact-item.selected {
+        background: rgba(0, 213, 75, 0.08);
+        box-shadow: inset 0 0 0 1px rgba(0, 213, 75, 0.14);
+      }
+
+      .contact-item:active {
+        transform: scale(0.992);
+      }
+
+      .contact-details {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        flex-grow: 1;
+        min-width: 0;
+      }
+
+      .avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        background-color: #e5e5ea;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 20px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      }
+
+      .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .contact-name {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .contact-handle {
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .checkbox {
+        width: 24px;
+        height: 24px;
+        border: 2px solid #5f646d;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        margin-right: 8px;
+        transition: all 0.22s ease;
+        flex-shrink: 0;
+        background: #fff;
+      }
+
+      .contact-item.selected .checkbox {
+        background-color: var(--accent-green);
+        border-color: var(--accent-green);
+        box-shadow: 0 6px 14px rgba(0, 213, 75, 0.2);
+      }
+
+      .checkbox i {
+        color: white;
+        font-size: 13px;
+        transform: scale(0);
+        transition: transform 0.2s ease;
+      }
+
+      .contact-item.selected .checkbox i {
+        transform: scale(1);
+      }
+
+      .payment-overlay,
+      .alert-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.38);
+        display: none;
+        align-items: flex-end;
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        backdrop-filter: blur(4px);
+      }
+
+      .payment-overlay.active,
+      .alert-modal-overlay.show {
+        display: flex;
+        opacity: 1;
+      }
+
+      .payment-modal,
+      .alert-modal-content {
+        background: var(--app-bg-secondary);
+        border-radius: 24px 24px 0 0;
+        width: 100%;
+        padding: 10px 16px 26px 16px;
+        transform: translateY(100%);
+        transition: transform 0.32s cubic-bezier(0.25, 0.8, 0.25, 1);
+        box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.12);
+      }
+
+      .payment-overlay.active .payment-modal,
+      .alert-modal-overlay.show .alert-modal-content {
+        transform: translateY(0);
+      }
+
+      .modal-handle {
+        width: 42px;
+        height: 5px;
+        background: #d5d7dc;
+        border-radius: 999px;
+        margin: 0 auto 18px;
+      }
+
+      .payment-modal-header {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      .payment-modal-title {
+        color: var(--text-primary);
+        font-size: 17px;
+        font-weight: 800;
+      }
+
+      .payment-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 4px;
+        border-bottom: 1px solid #e7e9ee;
+        cursor: pointer;
+        transition: background-color 0.18s ease;
+        border-radius: 16px;
+      }
+
+      .payment-option:active {
+        background-color: rgba(0, 0, 0, 0.03);
+      }
+
+      .payment-option:last-of-type {
+        border-bottom: none;
+      }
+
+      .payment-option-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .payment-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .payment-icon.cash {
+        background-color: var(--accent-green);
+      }
+
+      .payment-icon.cash img,
+      .payment-icon.visa img {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+      }
+
+      .payment-icon.visa {
+        background-color: #ffffff;
+        border: 1px solid #e5e5ea;
+      }
+
+      .payment-option-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .payment-option-title {
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .payment-option-subtitle {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .radio-button {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #c7c7cc;
+        border-radius: 50%;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .radio-button.selected {
+        border-color: var(--accent-green);
+        background: var(--accent-green);
+      }
+
+      .radio-button.selected::after {
+        content: "✓";
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .continue-btn,
+      .modal-action-btn {
+        background: linear-gradient(180deg, var(--accent-green), var(--accent-green-dark));
+        color: #ffffff;
+        border: none;
+        padding: 16px;
+        border-radius: 30px;
+        font-size: 18px;
+        font-weight: 800;
+        width: 100%;
+        cursor: pointer;
+        margin-top: 24px;
+        transition: transform 0.18s ease, box-shadow 0.22s ease;
+        box-shadow: 0 10px 24px rgba(0, 213, 75, 0.24);
+      }
+
+      .continue-btn:active,
+      .modal-action-btn:active {
+        transform: scale(0.985);
+      }
+
+      .edit-overlay {
+        position: fixed;
+        inset: 0;
+        background:
+          linear-gradient(180deg, #ffffff, #fafbfc);
+        z-index: 4000;
+        transform: translateX(100%);
+        transition: transform 0.35s ease-in-out;
+      }
+
+      .edit-overlay.show {
+        transform: translateX(0);
+      }
+
+      .edit-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 16px;
+        border-bottom: 1px solid #e9ecef;
+      }
+
+      .edit-close-btn,
+      .edit-done-btn {
+        font-size: 17px;
+        font-weight: 700;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .edit-done-btn {
+        color: var(--accent-green);
+      }
+
+      .edit-done-btn:disabled {
+        color: #a0e6bb;
+      }
+
+      .edit-content {
+        padding: 30px 16px;
+      }
+
+      .edit-avatar {
+        width: 102px;
+        height: 102px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        background-color: #e9ecef;
+        display: flex;
+        margin: 0 auto 24px;
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        color: white;
+        font-weight: 800;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+      }
+
+      #edit-pic-input {
+        display: none;
+      }
+
+      .edit-content .input-group {
+        margin-bottom: 22px;
+        border-bottom: none;
+        padding: 0;
+        display: block;
+      }
+
+      .edit-content .input-group label {
+        display: block;
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+        font-weight: 700;
+      }
+
+      .edit-content .input-group input {
+        width: 100%;
+        padding: 14px 14px;
+        border: 1px solid #e5e8ed;
+        border-radius: 14px;
+        font-size: 16px;
+        background: #fff;
+      }
+
+      .color-palette {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+
+      .color-swatch {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid transparent;
+        display: grid;
+        place-items: center;
+        color: white;
+        transition: border-color 0.2s, transform 0.18s ease;
+      }
+
+      .color-swatch:active {
+        transform: scale(0.92);
+      }
+
+      .color-swatch.active {
+        border-color: var(--text-primary);
+      }
+
+      .color-swatch i {
+        transform: scale(0);
+        transition: transform 0.2s ease;
+      }
+
+      .color-swatch.active i {
+        transform: scale(1);
+      }
+
+      .alert-modal-content {
+        background-color: white;
+        max-width: 430px;
+        padding: 12px 18px 30px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #alert-message {
+        font-size: 16px;
+        color: var(--text-primary);
+        margin: 18px 0 4px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      #loading-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.95);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        backdrop-filter: blur(8px);
+      }
+
+      .loader-video {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        object-fit: cover;
+        animation: spin 1.1s linear infinite;
+        will-change: transform;
+        transform: translateZ(0);
+      }
+
+      .suggest-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 0;
+      }
+
+      .suggest-loader-video {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        animation: spin 1.1s linear infinite;
+        will-change: transform;
+        transform: translateZ(0);
+      }
+
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes slideUpPage {
+        from {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @supports (-webkit-touch-callout: none) {
+        input,
+        textarea,
+        select {
+          font-size: 16px !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="fixed-top-content">
+        <header class="header">
+          <a href="pay.html" class="close-link"><button class="close-btn" aria-label="Close">×</button></a>
+          <div class="amount" id="amount">$547</div>
+          <button class="pay-btn" id="payBtn">Pay</button>
+        </header>
+
+        <div class="form-section">
+          <div class="input-group">
+            <label for="toInput" class="input-label">To</label>
+            <input
+              type="text"
+              id="toInput"
+              class="input-field"
+              placeholder="Name, $Cashtag, Phone, Email"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="forInput" class="input-label">For</label>
+            <input
+              type="text"
+              id="forInput"
+              class="input-field"
+              placeholder="Note (required)"
+            />
+            <div class="note-icon">
+              <img
+                src="icons/file_000000002e7c620a9c33e8cf24d4606c.png"
+                alt="Note"
+              />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="payment-method" id="paymentMethod">
+              <div class="payment-left">
+                <span class="input-label">Use</span>
+                <div id="mainPaymentIcon" class="cash-app-icon">
+                  <img src="icons/Cash_App-Logo.wine.png" alt="Cash App" />
+                </div>
+                <div id="mainPaymentInfo" class="balance-info">
+                  Cash balance: $53,936.23
+                </div>
+              </div>
+              <div class="chevron"><i class="fas fa-chevron-down"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="suggested-title">Suggested</h2>
+      </div>
+
+      <div class="scrollable-content">
+        <div id="contactList"></div>
+      </div>
+    </div>
+
+    <div class="payment-overlay" id="paymentOverlay">
+      <div class="payment-modal">
+        <div class="modal-handle"></div>
+        <div class="payment-modal-header">
+          <div class="payment-modal-title">Select a payment method</div>
+        </div>
+
+        <div class="payment-option" id="cashOption">
+          <div class="payment-option-left">
+            <div class="payment-icon cash">
+              <img src="icons/Cash_App-Logo.wine.png" alt="Cash Icon" />
+            </div>
+            <div class="payment-option-info">
+              <div class="payment-option-title">Cash balance</div>
+              <div class="payment-option-subtitle" id="modal-balance-subtitle"></div>
+            </div>
+          </div>
+          <div class="radio-button"></div>
+        </div>
+
+        <div class="payment-option" id="visaOption">
+          <div class="payment-option-left">
+            <div class="payment-icon visa">
+              <img src="icons/mastercard-2-logo-svgrepo-com.png" alt="Card Icon" />
+            </div>
+            <div class="payment-option-info">
+              <div class="payment-option-title">Debit card •••• 4042</div>
+            </div>
+          </div>
+          <div class="radio-button"></div>
+        </div>
+
+        <button class="continue-btn" id="continueBtn">Continue</button>
+      </div>
+    </div>
+
+    <div class="edit-overlay" id="edit-contact-overlay">
+      <header class="edit-header">
+        <button class="edit-close-btn" id="edit-close-btn">Close</button>
+        <h2>Edit Contact</h2>
+        <button class="edit-done-btn" id="edit-done-btn" disabled>Done</button>
+      </header>
+      <main class="edit-content">
+        <div class="edit-avatar" id="edit-avatar"></div>
+        <input type="file" id="edit-pic-input" accept="image/*" />
+        <div class="input-group">
+          <label for="edit-name">Name</label><input type="text" id="edit-name" />
+        </div>
+        <div class="input-group">
+          <label for="edit-cashtag">Cashtag</label><input type="text" id="edit-cashtag" />
+        </div>
+        <div class="input-group">
+          <label>Theme Color</label>
+          <div class="color-palette" id="color-palette"></div>
+        </div>
+      </main>
+    </div>
+
+    <div class="alert-modal-overlay" id="alert-modal-overlay">
+      <div class="alert-modal-content">
+        <div class="modal-handle"></div>
+        <p id="alert-message"></p>
+        <button class="modal-action-btn" id="alert-ok-btn">OK</button>
+      </div>
+    </div>
+
+    <div id="loading-overlay">
+      <video class="loader-video" autoplay loop muted playsinline preload="auto">
+        <source src="blackeer-loading-theme.mov" type="video/mp4" />
+      </video>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const payBtn = document.getElementById("payBtn");
+        const toInput = document.getElementById("toInput");
+        const forInput = document.getElementById("forInput");
+        const amountDisplay = document.getElementById("amount");
+        const contactListEl = document.getElementById("contactList");
+        const mainPaymentIcon = document.getElementById("mainPaymentIcon");
+        const mainPaymentInfo = document.getElementById("mainPaymentInfo");
+        const paymentMethodRow = document.getElementById("paymentMethod");
+        const paymentOverlay = document.getElementById("paymentOverlay");
+        const continueBtn = document.getElementById("continueBtn");
+        const modalBalanceSubtitle = document.getElementById("modal-balance-subtitle");
+        const editOverlay = document.getElementById("edit-contact-overlay");
+        const editAvatar = document.getElementById("edit-avatar");
+        const editPicInput = document.getElementById("edit-pic-input");
+        const editName = document.getElementById("edit-name");
+        const editCashtag = document.getElementById("edit-cashtag");
+        const colorPalette = document.getElementById("color-palette");
+        const editDoneBtn = document.getElementById("edit-done-btn");
+        const editCloseBtn = document.getElementById("edit-close-btn");
+        const alertModalOverlay = document.getElementById("alert-modal-overlay");
+        const alertMessage = document.getElementById("alert-message");
+        const alertOkBtn = document.getElementById("alert-ok-btn");
+        const loadingOverlay = document.getElementById("loading-overlay");
+
+        const contactStorageKey = "cashAppContacts";
+        const balanceStorageKey = "cashAppBalance";
+        const paymentAmountKey = "paymentAmount";
+        const pendingRecipientDataKey = "pendingRecipientData";
+        const pendingPaymentMessageKey = "pendingPaymentMessage";
+
+        let contacts = [];
+        let selectedContact = null;
+        let editingContact = null;
+        let activePaymentMethod = "cash";
+
+        const availableColors = ["#8A2BE2", "#FF7F50", "#1E90FF", "#20B2AA", "#FF4500", "#DA70D6"];
+
+        const defaultContacts = [
+          { id: 1, name: "Ethan Matthew", cashtag: "$ethanmatthew", avatar: "images/john.jpeg", color: "#666" },
+          { id: 2, name: "Leo C", cashtag: "$leocastin24", avatar: "", color: "#8A2BE2" },
+          { id: 3, name: "Stevens Boyd", cashtag: "$boyds237", avatar: "", color: "#FF7F50" },
+          { id: 4, name: "Diego Martinez", cashtag: "$martinez32", avatar: "images/oy.jpeg", color: "#8A2BE2" },
+          { id: 5, name: "Jennifer", cashtag: "$Jennifer", avatar: "images/jessica.jpeg", color: "#1E90FF" },
+          { id: 6, name: "Alice Sen", cashtag: "$alice283s", avatar: "", color: "#20B2AA" },
+          { id: 7, name: "John Appleseed", cashtag: "$johnny", avatar: "images/johnny.jpeg", color: "#666" },
+          { id: 8, name: "Maria Garcia", cashtag: "$mgarcia", avatar: "images/gi.jpeg", color: "#FF69B4" },
+          { id: 9, name: "David Smith", cashtag: "$dsmith", avatar: "images/john.jpeg", color: "#1E90FF" },
+          { id: 10, name: "Tech Innovations Inc.", cashtag: "$techinc", avatar: "", color: "#20B2AA" },
+          { id: 11, name: "Emily Jones", cashtag: "$emilyj", avatar: "images/emily.jpeg", color: "#FF7F50" },
+          { id: 12, name: "Carlos Rodriguez", cashtag: "$carlosr", avatar: "", color: "#8A2BE2" },
+          { id: 13, name: "Local Coffee Shop", cashtag: "$cornercup", avatar: "images/coffe.png", color: "#DAA520" },
+          { id: 14, name: "punchmadedomo", cashtag: "$denaro", avatar: "images/demo.jpg", color: "#DAA520" }
+        ];
+
+        const formatCurrency = (amount) =>
+          `$${Number(amount).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          })}`;
+
+        const getContacts = () => {
+          const stored = localStorage.getItem(contactStorageKey);
+          if (!stored) {
+            localStorage.setItem(contactStorageKey, JSON.stringify(defaultContacts));
+            return defaultContacts;
+          }
+          const parsed = JSON.parse(stored);
+          return parsed.map((contact) => {
+            if ((contact.name || "").toLowerCase() === "jay z") {
+              return { ...contact, name: "Ethan Matthew", cashtag: "$ethanmatthew" };
+            }
+            return contact;
+          });
+        };
+
+        const saveContacts = () => localStorage.setItem(contactStorageKey, JSON.stringify(contacts));
+
+        function renderContacts(list = contacts) {
+          contactListEl.innerHTML = list
+            .map((contact) => {
+              const avatarContent = contact.avatar
+                ? `<img src="${contact.avatar}" class="avatar" alt="${contact.name}" data-edit-id="${contact.id}">`
+                : `<div class="avatar" style="background-color:${contact.color};" data-edit-id="${contact.id}">${
+                    contact.initial || contact.name.charAt(0).toUpperCase()
+                  }</div>`;
+
+              return `
+                <div class="contact-item" data-id="${contact.id}" data-name="${contact.name.toLowerCase()}" data-cashtag="${contact.cashtag.toLowerCase()}">
+                  <div class="contact-details">
+                    ${avatarContent}
+                    <div class="contact-info">
+                      <div class="contact-name">${contact.name}</div>
+                      <div class="contact-handle">${contact.cashtag}</div>
+                    </div>
+                  </div>
+                  <div class="checkbox"><i class="fa-solid fa-check"></i></div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        function updatePayButtonState() {
+          const isRecipientValid = !!selectedContact || toInput.value.trim().length > 0;
+          const isNoteValid = forInput.value.trim().length > 0;
+          payBtn.classList.toggle("active", isRecipientValid && isNoteValid);
+        }
+
+        function selectContactFromItem(item) {
+          const isAlreadySelected = item.classList.contains("selected");
+          document.querySelectorAll(".contact-item.selected").forEach((el) => el.classList.remove("selected"));
+
+          if (isAlreadySelected) {
+            selectedContact = null;
+            toInput.value = "";
+          } else {
+            item.classList.add("selected");
+            if (item.dataset.id) {
+              selectedContact = contacts.find((c) => String(c.id) === String(item.dataset.id)) || null;
+              toInput.value = selectedContact ? selectedContact.name : "";
+            } else {
+              selectedContact = null;
+              toInput.value = item.dataset.suggestName || "";
+            }
+          }
+
+          updatePayButtonState();
+        }
+
+        function showSuggestedLoading() {
+          contactListEl.innerHTML = `
+            <div class="suggest-loading">
+              <video class="suggest-loader-video" autoplay loop muted playsinline preload="auto">
+                <source src="black-kashy-loader.mp4" type="video/mp4" />
+              </video>
+            </div>
+          `;
+        }
+
+        function getImagePool() {
+          const pool = (contacts || [])
+            .map((c) => c.avatar)
+            .filter((a) => typeof a === "string" && a.trim().startsWith("images/"));
+          return Array.from(new Set(pool));
+        }
+
+        function pickRandom(arr) {
+          if (!arr || !arr.length) return null;
+          return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function randomInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randomChance(p) {
+          return Math.random() < p;
+        }
+
+        function greenDollarAvatar() {
+          return `<div class="avatar" style="background-color:var(--accent-green);">$</div>`;
+        }
+
+        function randomAvatarHTML(displayName) {
+          const imagePool = getImagePool();
+          const usePhoto = randomChance(0.6) && imagePool.length > 0;
+
+          if (usePhoto) {
+            const img = pickRandom(imagePool);
+            return `<div class="avatar" style="background-image:url('${img}'); background-size:cover; background-position:center;"></div>`;
+          }
+
+          const color = pickRandom(availableColors) || "#6c757d";
+          const initial = (displayName || "").trim().charAt(0).toUpperCase() || "?";
+          return `<div class="avatar" style="background-color:${color};">${initial}</div>`;
+        }
+
+        function buildSuggestions(base, count) {
+          const query = base.trim();
+          if (!query) return [];
+
+          if (query.startsWith("$")) {
+            return [
+              {
+                id: `suggest-${Date.now()}`,
+                name: query,
+                cashtag: query,
+                avatarHTML: greenDollarAvatar()
+              }
+            ];
+          }
+
+          const clean = query.toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9]/g, "");
+          const cashtag = "$" + (clean || "user");
+          const suggestions = [];
+
+          for (let i = 0; i < count; i++) {
+            suggestions.push({
+              id: `suggest-${Date.now()}-${i}`,
+              name: query,
+              cashtag,
+              avatarHTML: randomAvatarHTML(query)
+            });
+          }
+
+          return suggestions;
+        }
+
+        function buildSuggestionsV2(query) {
+          const base = (query || "").trim();
+          if (!base) return [];
+
+          if (base.startsWith("@")) {
+            const username = base.slice(1).toLowerCase().trim();
+
+            const matched = (contacts || []).find((c) => {
+              const nameKey = (c.name || "").toLowerCase().replace(/\s+/g, "");
+              const cashtagKey = (c.cashtag || "").toLowerCase().replace("$", "");
+              return nameKey === username || cashtagKey === username;
+            });
+
+            if (!matched) return [];
+
+            const avatarHTML = matched.avatar
+              ? `<div class="avatar" style="background-image:url('${matched.avatar}'); background-size:cover; background-position:center;"></div>`
+              : `<div class="avatar" style="background-color:${matched.color || "#6c757d"};">
+                   ${(matched.name || "?").charAt(0).toUpperCase()}
+                 </div>`;
+
+            return [
+              {
+                id: matched.id,
+                name: matched.name,
+                cashtag: matched.cashtag,
+                avatarHTML
+              }
+            ];
+          }
+
+          if (base.startsWith("$")) {
+            return [
+              {
+                id: `suggest-${Date.now()}`,
+                name: base,
+                cashtag: base,
+                avatarHTML: greenDollarAvatar()
+              }
+            ];
+          }
+
+          const count = randomInt(1, 4);
+          return buildSuggestions(base, count);
+        }
+
+        function renderSuggestions(query) {
+          const trimmed = query.trim();
+
+          if (!trimmed) {
+            renderContacts();
+            return;
+          }
+
+          const suggestions = buildSuggestionsV2(trimmed);
+
+          if (!suggestions.length) {
+            contactListEl.innerHTML = "";
+            return;
+          }
+
+          contactListEl.innerHTML = suggestions
+            .map((s) => {
+              return `
+                <div class="contact-item" data-suggest="1" data-suggest-name="${s.name}">
+                  <div class="contact-details">
+                    ${s.avatarHTML}
+                    <div class="contact-info">
+                      <div class="contact-name">${s.name}</div>
+                      <div class="contact-handle">${s.cashtag}</div>
+                    </div>
+                  </div>
+                  <div class="checkbox"><i class="fa-solid fa-check"></i></div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        function openEditModal(id) {
+          editingContact = { ...contacts.find((c) => String(c.id) === String(id)) };
+          if (!editingContact) return;
+
+          editName.value = editingContact.name;
+          editCashtag.value = editingContact.cashtag;
+          updateEditAvatar();
+          populateColorPalette();
+          editDoneBtn.disabled = true;
+          editOverlay.classList.add("show");
+        }
+
+        function closeEditModal() {
+          editOverlay.classList.remove("show");
+        }
+
+        function updateEditAvatar() {
+          if (editingContact.avatar) {
+            editAvatar.style.backgroundImage = `url(${editingContact.avatar})`;
+            editAvatar.innerHTML = "";
+          } else {
+            editAvatar.style.backgroundImage = "none";
+            editAvatar.style.backgroundColor = editingContact.color;
+            editAvatar.innerHTML = (editingContact.initial || editingContact.name.charAt(0)).toUpperCase();
+          }
+        }
+
+        function populateColorPalette() {
+          colorPalette.innerHTML = availableColors
+            .map(
+              (color) =>
+                `<div class="color-swatch ${color === editingContact.color ? "active" : ""}" style="background-color:${color};" data-color="${color}"><i class="fa-solid fa-check"></i></div>`
+            )
+            .join("");
+        }
+
+        function handleSaveChanges() {
+          const index = contacts.findIndex((c) => c.id === editingContact.id);
+          if (index > -1) {
+            contacts[index] = editingContact;
+            saveContacts();
+            renderContacts();
+
+            if (selectedContact && selectedContact.id === editingContact.id) {
+              selectedContact = editingContact;
+              toInput.value = editingContact.name;
+              document.querySelector(`.contact-item[data-id="${editingContact.id}"]`)?.classList.add("selected");
+            }
+          }
+          closeEditModal();
+        }
+
+        function updatePaymentModalUI(selection) {
+          document.getElementById("cashOption").querySelector(".radio-button").classList.toggle("selected", selection === "cash");
+          document.getElementById("visaOption").querySelector(".radio-button").classList.toggle("selected", selection === "visa");
+        }
+
+        function openPaymentModal() {
+          updatePaymentModalUI(activePaymentMethod);
+          paymentOverlay.style.display = "flex";
+          requestAnimationFrame(() => paymentOverlay.classList.add("active"));
+        }
+
+        function closePaymentModal() {
+          paymentOverlay.classList.remove("active");
+          setTimeout(() => {
+            paymentOverlay.style.display = "none";
+          }, 280);
+        }
+
+        function updateMainPaymentDisplay(method) {
+          if (method === "cash") {
+            mainPaymentIcon.innerHTML = `<img src="icons/Cash_App-Logo.wine.png" alt="Cash App" />`;
+            mainPaymentInfo.textContent = `Cash balance: ${formatCurrency(localStorage.getItem(balanceStorageKey) || 0)}`;
+          } else {
+            mainPaymentIcon.innerHTML = `<img src="icons/mastercard-2-logo-svgrepo-com.png" alt="Card" />`;
+            mainPaymentInfo.textContent = "Debit card •••• 4042";
+          }
+        }
+
+        function showAlert(message) {
+          alertMessage.textContent = message;
+          alertModalOverlay.classList.add("show");
+        }
+
+        function handlePayment() {
+          if (!payBtn.classList.contains("active")) return;
+
+          const paymentAmount = parseFloat(localStorage.getItem(paymentAmountKey) || "547");
+          const cashBalance = parseFloat(localStorage.getItem(balanceStorageKey) || "53936.23");
+
+          if (activePaymentMethod === "cash" && paymentAmount > cashBalance) {
+            showAlert("Insufficient funds");
+            return;
+          }
+
+          let recipientData = selectedContact;
+
+          if (!recipientData) {
+            const typedName = toInput.value.trim();
+            recipientData = {
+              id: `temp-${Date.now()}`,
+              name: typedName,
+              cashtag: `$${typedName.toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9]/g, "")}`,
+              avatar: "",
+              color: "#6c757d"
+            };
+          }
+
+          localStorage.setItem(pendingRecipientDataKey, JSON.stringify(recipientData));
+          localStorage.setItem(pendingPaymentMessageKey, forInput.value.trim());
+
+          loadingOverlay.style.display = "flex";
+          setTimeout(() => {
+            window.location.href = "payment-result.html";
+          }, 2200);
+        }
+
+        const paymentAmount = localStorage.getItem(paymentAmountKey) || "547.00";
+        const cashBalance = localStorage.getItem(balanceStorageKey) || "53936.23";
+        localStorage.setItem(paymentAmountKey, paymentAmount);
+        localStorage.setItem(balanceStorageKey, cashBalance);
+
+        amountDisplay.textContent = formatCurrency(paymentAmount);
+        mainPaymentInfo.textContent = `Cash balance: ${formatCurrency(cashBalance)}`;
+        modalBalanceSubtitle.textContent = formatCurrency(cashBalance);
+
+        contacts = getContacts();
+        saveContacts();
+        renderContacts();
+
+        let suggestTimer = null;
+        let suggestSeq = 0;
+
+        function handleRecipientInput() {
+          if (selectedContact) {
+            document.querySelector(".contact-item.selected")?.classList.remove("selected");
+            selectedContact = null;
+          }
+
+          clearTimeout(suggestTimer);
+          const mySeq = ++suggestSeq;
+
+          if (!toInput.value.trim()) {
+            renderContacts();
+            updatePayButtonState();
+            return;
+          }
+
+          showSuggestedLoading();
+
+          suggestTimer = setTimeout(() => {
+            if (mySeq !== suggestSeq) return;
+            renderSuggestions(toInput.value);
+            updatePayButtonState();
+          }, 550);
+        }
+
+        toInput.addEventListener("input", handleRecipientInput);
+        forInput.addEventListener("input", updatePayButtonState);
+
+        contactListEl.addEventListener("click", function (e) {
+          const avatarTarget = e.target.closest("[data-edit-id]");
+          if (avatarTarget) {
+            e.stopPropagation();
+            openEditModal(avatarTarget.dataset.editId);
+            return;
+          }
+
+          const item = e.target.closest(".contact-item");
+          if (!item) return;
+          selectContactFromItem(item);
+        });
+
+        editCloseBtn.addEventListener("click", closeEditModal);
+        editDoneBtn.addEventListener("click", handleSaveChanges);
+        editAvatar.addEventListener("click", () => editPicInput.click());
+
+        editPicInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file || !editingContact) return;
+          const reader = new FileReader();
+          reader.onload = (resultEvent) => {
+            editingContact.avatar = resultEvent.target.result;
+            updateEditAvatar();
+            editDoneBtn.disabled = false;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        [editName, editCashtag].forEach((input) =>
+          input.addEventListener("input", () => {
+            if (!editingContact) return;
+            const key = input.id === "edit-name" ? "name" : "cashtag";
+            editingContact[key] = input.value;
+            if (!editingContact.cashtag.startsWith("$")) {
+              editingContact.cashtag = "$" + editingContact.cashtag.replace(/^[@$]+/, "");
+              editCashtag.value = editingContact.cashtag;
+            }
+            updateEditAvatar();
+            editDoneBtn.disabled = false;
+          })
+        );
+
+        colorPalette.addEventListener("click", (e) => {
+          const swatch = e.target.closest(".color-swatch");
+          if (!swatch || !editingContact) return;
+          editingContact.color = swatch.dataset.color;
+          editingContact.avatar = "";
+          updateEditAvatar();
+          populateColorPalette();
+          editDoneBtn.disabled = false;
+        });
+
+        paymentMethodRow.addEventListener("click", openPaymentModal);
+
+        paymentOverlay.addEventListener("click", (e) => {
+          if (e.target === paymentOverlay) closePaymentModal();
+        });
+
+        document.querySelectorAll(".payment-modal .payment-option").forEach((option) =>
+          option.addEventListener("click", (e) => {
+            updatePaymentModalUI(e.currentTarget.id === "cashOption" ? "cash" : "visa");
+          })
+        );
+
+        continueBtn.addEventListener("click", () => {
+          const cashSelected = document
+            .getElementById("cashOption")
+            .querySelector(".radio-button")
+            .classList.contains("selected");
+          activePaymentMethod = cashSelected ? "cash" : "visa";
+          updateMainPaymentDisplay(activePaymentMethod);
+          closePaymentModal();
+        });
+
+        payBtn.addEventListener("click", handlePayment);
+        alertOkBtn.addEventListener("click", () => alertModalOverlay.classList.remove("show"));
+      });
+    </script>
+
+    <script src="theme-switcher.js"></script>
+  </body>
+</html>
